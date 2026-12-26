@@ -3,7 +3,7 @@
    Este arquivo faz no navegador o que MainActivity.java faz lá: guarda os dados, lê o banco, fala, tranca e salva arquivos.
    A única coisa que sai do aparelho é a leitura do banco (Pluggy) e das taxas (Banco Central). */
 (() => {
-  const VERSAO = "5.0", PLUGGY = "https://api.pluggy.ai", BC = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.";
+  const VERSAO = "5.1", PLUGGY = "https://api.pluggy.ai", BC = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.";
   const el = (s, r = document) => r.querySelector(s);
   const instalado = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   const ehIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

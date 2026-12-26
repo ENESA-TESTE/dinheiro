@@ -778,12 +778,14 @@ function folhinha(m) {
 }
 /** De que dia a que dia vai a folha: "21 de dezembro a 20 de janeiro". */
 const deAte = f => { const p = C.periodo(D, f); return `${diaMes(p.de)} a ${diaMes(p.ate)}`; };
-const somaHoras = h => [h.h100 ? fmtHoras(h.h100) + "\u00a0h a\u00a0100%" : "", h.h70 ? fmtHoras(h.h70) + "\u00a0h a\u00a070%" : ""].filter(Boolean).join(" e ") || "Sem horas extras";
+const somaHoras = h => [h.h100 ? fmtHoras(h.h100) + "\u00a0h a\u00a0100%" : "", h.h70 ? fmtHoras(h.h70) + "\u00a0h a\u00a070%" : ""].filter(Boolean).join(" e ") || "Nenhuma hora extra"; // dito em voz alta, "sem horas" soa como "cem horas"
 /** A folha fecha no meio do mês: os dias de antes caem em um pagamento, e os de depois, no seguinte. */
 function cortes(x) {
   const F1 = D.sal.fecha, fim = C.ultimoDia(mes), parte = cond => C.horas({ modo: "dias", dias: Object.fromEntries(Object.entries(x.dias).filter(([d]) => cond(+d))) });
-  const lado = (t, h, f, cls, acao) => { const c = conta(f); return `<button class="corte ${cls}" ${acao}><span><b>${t}</b><small>${somaHoras(h)}</small></span><span class="dir"><b>${R(c.resto)}</b><small>cai em ${diaMes(c.dataR)}</small></span></button>`; };
-  return `<div class="cortes">${lado(`Dias 1 a ${F1}`, parte(d => d <= F1), folhaDe(mes), "", 'data-a="irConta"')}${lado(`Dias ${F1 + 1} a ${fim}`, parte(d => d > F1), somaMes(folhaDe(mes), 1), "prox", 'data-a="proxMes"')}</div>`;
+  // a primeira parte cai junto com o fim do mês anterior: sem dizer isso, o valor parece grande demais para as horas
+  const mA = somaMes(mes, -1), xA = D.sal.meses[mA], hA = xA && xA.modo !== "horas" ? C.horas({ modo: "dias", dias: Object.fromEntries(Object.entries(xA.dias).filter(([d]) => +d > F1)) }) : { h100: 0, h70: 0 }, doFim = hA.h100 + hA.h70 ? `${fmtHoras(hA.h100 + hA.h70)}\u00a0h de ${MESES[+mA.slice(5) - 1]}` : "";
+  const lado = (t, h, f, cls, acao, mais = "") => { const c = conta(f); return `<button class="corte ${cls}" ${acao}><span><b>${t}</b><small>${mais ? (h.h100 + h.h70 ? somaHoras(h) + ", mais " : "Com ") + mais : somaHoras(h)}</small></span><span class="dir"><b>${R(c.resto)}</b><small>cai em ${diaMes(c.dataR)}</small></span></button>`; };
+  return `<div class="cortes">${lado(`Dias 1 a ${F1}`, parte(d => d <= F1), folhaDe(mes), "", 'data-a="irConta"', doFim)}${lado(`Dias ${F1 + 1} a ${fim}`, parte(d => d > F1), somaMes(folhaDe(mes), 1), "prox", 'data-a="proxMes"')}</div>`;
 }
 /** Um mês por vez, com os atalhos e a soma. */
 function calendario(x, dias) {
@@ -1850,7 +1852,7 @@ function fSimular(ini = [2, 0]) {
   };
   folha({
     titulo: "Simular extras", ok: "Marcar no calendário",
-    corpo: `<p class="nota" style="font-size:15px">Além das ${somaHoras(C.horas(C.dadosDaFolha(D, f))).replace(/^Sem horas extras$/, "horas que você já marcou")} desta folha, que fecha em ${diaMes(C.periodo(D, f).ate)}.</p>${cx(0, 100, "var(--tom)")}${cx(1, 70, "var(--ambar-b)")}${campo("h", "Horas em cada dia", fmtHoras(j), 'inputmode="decimal"')}<div id="sim"></div>`,
+    corpo: `<p class="nota" style="font-size:15px">Além das ${somaHoras(C.horas(C.dadosDaFolha(D, f))).replace(/^Nenhuma hora extra$/, "horas que você já marcou")} desta folha, que fecha em ${diaMes(C.periodo(D, f).ate)}.</p>${cx(0, 100, "var(--tom)")}${cx(1, 70, "var(--ambar-b)")}${campo("h", "Horas em cada dia", fmtHoras(j), 'inputmode="decimal"')}<div id="sim"></div>`,
     cliques: { menos: i => { q[i] = Math.max(0, q[i] - 1); toque(); mostra(dadosFolha()); }, mais: i => { q[i] = Math.min(31, Math.floor(q[i]) + 1); toque(); mostra(dadosFolha()); } },
     aoMudar: mostra,
     acao: () => { mes = hoje().slice(0, 7); setTimeout(() => A.ir("salario")); }

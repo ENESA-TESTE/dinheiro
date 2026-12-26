@@ -115,7 +115,9 @@ main:focus, #folha:focus { outline: 0; }
 .cota { display: flex; align-items: baseline; gap: 8px; margin: 16px 0 0; } .cartao > .cota b { font: 700 28px/1.1 Titulo, Inter, sans-serif; letter-spacing: -.02em; color: var(--tinta); }
 
 /* ---------- conteúdo ---------- */
-#tela { overflow-x: clip; position: relative; margin-top: -26px; border-radius: 24px 24px 0 0; background: var(--fundo); padding: 16px 16px 160px; flex: 1 0 auto; }
+/* o fundo arredondado fica no ::before: com o raio aqui, o WebView antigo cortava a barra de perguntas, que sobe para o topo */
+#tela { overflow-x: clip; position: relative; isolation: isolate; margin-top: -26px; padding: 16px 16px 160px; flex: 1 0 auto; }
+#tela::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 24px 24px 0 0; background: var(--fundo); }
 #tela > * { max-width: 600px; margin-left: auto; margin-right: auto; }
 #tela > * + * { margin-top: 12px; }
 #tela.entra > * { animation: chega .24s cubic-bezier(.2, .8, .2, 1) both; }
@@ -472,7 +474,7 @@ details .item { min-height: 54px; }
 .cats span { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; padding: 9px 0 8px; border-radius: 16px; border: 2px solid transparent; }
 .cats input:checked + span { border-color: var(--c); font-weight: 600; background: var(--papel-2); }
 .cats input:focus-visible + span { outline: 3px solid #7f9bf5; }
-.liga { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; cursor: pointer; }
+.liga { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 5px 0; cursor: pointer; }
 .liga span { min-width: 0; } .liga small { display: block; line-height: 1.4; }
 .liga input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 16px; background: var(--borda); position: relative; transition: background .15s; cursor: pointer; }
 .liga input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
