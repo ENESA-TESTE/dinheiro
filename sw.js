@@ -1,0 +1,10 @@
+"use strict";
+/* Guarda o app inteiro no iPhone, para abrir sem internet. Cada versão tem a sua gaveta: ou entram todos os arquivos novos, ou nenhum. */
+const GAVETA = "meu-dinheiro-5.0-158a53e8a0", ARQUIVOS = ["./", "casca.js", "contas.js", "app.js", "estilo.css", "fontes.css", "casca.css", "app.webmanifest", "icone-180.png", "icone-192.png"];
+self.addEventListener("install", e => e.waitUntil(caches.open(GAVETA).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(x => x.startsWith("meu-dinheiro-") && x !== GAVETA).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener("fetch", e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin) return; // o banco e o Banco Central passam direto
+  e.respondWith(caches.open(GAVETA).then(c => c.match(e.request.mode === "navigate" ? "./" : e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+});
